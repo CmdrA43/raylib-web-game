@@ -80,7 +80,7 @@ void updatePlayer(Player& player){
     player.currentTimeAccum += dt;
     if(player.currentTimeAccum > maxDt){
         player.currentTimeAccum -= maxDt;
-        UpdatePlayer(player, maxDt, 9.8);
+        UpdatePlayer(player, maxDt, {0.0f, 9.8f});
         DrawLineVectorSprite(player.vectors, player.centralNode);
     };
 };
@@ -94,7 +94,7 @@ void UpdateDrawFrame(void) {
     player.currentTimeAccum += dt;
     if(player.currentTimeAccum > player.maxDt){
         player.currentTimeAccum -= player.maxDt;
-        UpdatePlayer(player, player.maxDt, 9.8);
+        UpdatePlayer(player, player.maxDt, {0.0f, 9.8f});
     };
 
     BeginDrawing();
