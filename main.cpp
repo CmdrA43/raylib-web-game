@@ -5,15 +5,7 @@
 #endif
 
 Vector2 playerPos = { 400.0f, 225.0f };
-Camera2D Camera = { 0 };
-#include "raylib.h"
-
-#if defined(PLATFORM_WEB)
-    #include <emscripten/emscripten.h>
-#endif
-
-Vector2 playerPos = { 400.0f, 225.0f };
-Camera2D camera = { 0 };
+Camera2D camera = {};
 
 void UpdateDrawFrame(void) {
     float dt = GetFrameTime();
