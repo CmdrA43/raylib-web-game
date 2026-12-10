@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <utility>
+#include "raylib.h"
 
 struct lineVectorSprite {
     std::vector<Vector2> nodes;
