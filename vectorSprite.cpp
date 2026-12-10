@@ -18,6 +18,10 @@ void initLineVectorSprite(lineVectorSprite& sprite, Vector2 spawnPos, int centra
 };
 
 void DrawLineVectorSprite(const lineVectorSprite& s) {
+    for (size_t i = 0; i < s.nodes.size(); i++) {
+        DrawCircleV(s.nodes[i], s.stroke[i] * 0.5f, s.colors[i]);
+    }
+
     rlBegin(RL_TRIANGLES);
     for (size_t c = 0; c < s.connections.size(); c++) {
         int idxA = s.connections[c].first;
@@ -57,8 +61,4 @@ void DrawLineVectorSprite(const lineVectorSprite& s) {
         }
     }
     rlEnd();
-
-    for (size_t i = 0; i < s.nodes.size(); i++) {
-        DrawCircleV(s.nodes[i], s.stroke[i] * 0.5f, s.colors[i]);
-    }
 }
