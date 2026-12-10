@@ -78,13 +78,14 @@ void UpdateDrawFrame(void) {
     float dt = GetFrameTime();
     float speed = 250.0f;
 
-    camera.target = player.physics.positionCurrent;
-
     player.currentTimeAccum += dt;
-    if(player.currentTimeAccum > player.maxDt){
+    while(player.currentTimeAccum >= player.maxDt){
         player.currentTimeAccum -= player.maxDt;
         UpdatePlayer(player, player.maxDt, {0.0f, 9.8f});
     };
+    
+    float alpha = player.currentTimeAccum / player.maxDt;
+    camera.target = Vector2Lerp(player.physics.positionPrevious, player.physics.positionCurrent, alpha);
 
     BeginDrawing();
         ClearBackground(DARKGREEN);
@@ -122,7 +123,7 @@ int main(void) {
     player.vectors.connections.push_back({5, 7});
     player.vectors.connections.push_back({6, 8});
 
-    player.vectors.stroke.push_back(1.0f);
+    player.vectors.stroke.push_back(0.16);
     player.vectors.stroke.push_back(0.10);
     player.vectors.stroke.push_back(0.08);
     player.vectors.stroke.push_back(0.06);
