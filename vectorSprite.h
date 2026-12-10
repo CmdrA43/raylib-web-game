@@ -4,6 +4,7 @@
 #include <vector>
 #include <utility>
 #include "raylib.h"
+#include "raymath.h"
 
 struct lineVectorSprite {
     std::vector<Vector2> nodes;

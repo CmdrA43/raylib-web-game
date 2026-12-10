@@ -27,15 +27,60 @@ struct Player{
 Player player = {};
 Camera2D camera = {};
 
+void UpdatePlayer(Player& player, float dt, Vector2 gravity) {
+    PhysicsComponent& p = player.physics;
+    Vector2 halfVel = Vector2Add(p.velocityCurrent, Vector2Scale(p.acceleration, 0.5f * dt));
+    p.positionPrevious = p.positionCurrent;
+    p.positionCurrent = Vector2Add(p.positionCurrent, Vector2Scale(halfVel, dt));
+    
+    Vector2 newAccel = gravity; 
+    p.velocityPrevious = p.velocityCurrent;
+    p.velocityCurrent = Vector2Add(halfVel, Vector2Scale(newAccel, 0.5f * dt));
+    p.acceleration = newAccel;
+
+    lineVectorSprite& s = player.vectors;
+    float damping = 0.96f;
+
+    for (size_t i = 0; i < s.nodes.size(); i++) {
+        if (s.invMass[i] == 0.0f) continue;
+
+        Vector2 vel = Vector2Scale(Vector2Subtract(s.nodes[i], s.prevNodes[i]), damping);
+        s.prevNodes[i] = s.nodes[i];
+        s.nodes[i] = Vector2Add(s.nodes[i], Vector2Add(vel, Vector2Scale(gravity, dt * dt)));
+    }
+
+    s.nodes[player.centralNode] = p.positionCurrent;
+
+    for (int iter = 0; iter < 4; iter++) {
+        for (size_t c = 0; c < s.connections.size(); c++) {
+            int idxA = s.connections[c].first;
+            int idxB = s.connections[c].second;
+
+            float wA = s.invMass[idxA];
+            float wB = s.invMass[idxB];
+            float wSum = wA + wB;
+            if (wSum == 0.0f) continue;
+
+            Vector2 delta = Vector2Subtract(s.nodes[idxB], s.nodes[idxA]);
+            float currentDist = Vector2Length(delta);
+            if (currentDist < 0.0001f) continue;
+
+            float diff = (currentDist - s.restLengths[c]) / currentDist;
+            Vector2 correction = Vector2Scale(delta, diff * s.strength[c]);
+
+            s.nodes[idxA] = Vector2Add(s.nodes[idxA], Vector2Scale(correction, wA / wSum));
+            s.nodes[idxB] = Vector2Subtract(s.nodes[idxB], Vector2Scale(correction, wB / wSum));
+        }
+    }
+}
 
 void updatePlayer(Player& player){
     const float maxDt = 0.004f;
     float dt = GetFrameTime();
-    player.vectors.nodes[player.centralNode] = player.physics.positionCurrent;
     player.currentTimeAccum += dt;
     if(player.currentTimeAccum > maxDt){
         player.currentTimeAccum -= maxDt;
-        //updatePhysics(player.physics&);
+        UpdatePlayer(player, maxDt, 9.8);
         DrawLineVectorSprite(player.vectors, player.centralNode);
     };
 };
@@ -49,7 +94,7 @@ void UpdateDrawFrame(void) {
     player.currentTimeAccum += dt;
     if(player.currentTimeAccum > player.maxDt){
         player.currentTimeAccum -= player.maxDt;
-        //updatePhysics(player.physics&);
+        UpdatePlayer(player, player.maxDt, 9.8);
     };
 
     BeginDrawing();
