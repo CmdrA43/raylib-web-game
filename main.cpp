@@ -74,17 +74,6 @@ void UpdatePlayer(Player& player, float dt, Vector2 gravity) {
     }
 }
 
-void updatePlayer(Player& player){
-    const float maxDt = 0.004f;
-    float dt = GetFrameTime();
-    player.currentTimeAccum += dt;
-    if(player.currentTimeAccum > maxDt){
-        player.currentTimeAccum -= maxDt;
-        UpdatePlayer(player, maxDt, {0.0f, 9.8f});
-        DrawLineVectorSprite(player.vectors, player.centralNode);
-    };
-};
-
 void UpdateDrawFrame(void) {
     float dt = GetFrameTime();
     float speed = 250.0f;
@@ -138,11 +127,20 @@ int main(void) {
     player.vectors.stroke.push_back(0.08);
     player.vectors.stroke.push_back(0.06);
     player.vectors.stroke.push_back(0.04);
-    player.vectors.stroke.push_back(0.02);
     player.vectors.stroke.push_back(0.07);
     player.vectors.stroke.push_back(0.07);
     player.vectors.stroke.push_back(0.04);
     player.vectors.stroke.push_back(0.04);
+
+    player.vectors.invMass.push_back(0.0f);
+    player.vectors.invMass.push_back(0.5f);
+    player.vectors.invMass.push_back(0.4f);
+    player.vectors.invMass.push_back(0.3f);
+    player.vectors.invMass.push_back(0.2f);
+    player.vectors.invMass.push_back(0.25f);
+    player.vectors.invMass.push_back(0.25f);
+    player.vectors.invMass.push_back(0.125f);
+    player.vectors.invMass.push_back(0.125f);
 
     player.vectors.colors.push_back(RAYWHITE);
     player.vectors.colors.push_back(RAYWHITE);

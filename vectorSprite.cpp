@@ -17,12 +17,48 @@ void initLineVectorSprite(lineVectorSprite& sprite, Vector2 spawnPos, int centra
     }
 };
 
-void DrawLineVectorSprite(const lineVectorSprite& s, int centralNode) {
+void DrawLineVectorSprite(const lineVectorSprite& s) {
+    rlBegin(RL_TRIANGLES);
     for (size_t c = 0; c < s.connections.size(); c++) {
-        Vector2 a = s.nodes[s.connections[c].first];
-        Vector2 b = s.nodes[s.connections[c].second];
-        DrawLineEx(a, b, s.stroke[c], s.colors[c]);
-        DrawCircleV(b, s.stroke[c] * 0.5f, s.colors[c]);
+        int idxA = s.connections[c].first;
+        int idxB = s.connections[c].second;
+
+        Vector2 a = s.nodes[idxA];
+        Vector2 b = s.nodes[idxB];
+        float rA = s.stroke[idxA] * 0.5f;
+        float rB = s.stroke[idxB] * 0.5f;
+        Color colA = s.colors[idxA];
+        Color colB = s.colors[idxB];
+
+        Vector2 delta = Vector2Subtract(b, a);
+        float len = Vector2Length(delta);
+
+        if (len > 0.0001f) {
+            Vector2 dir = Vector2Scale(delta, 1.0f / len);
+            Vector2 perp = { -dir.y, dir.x };
+
+            Vector2 aLeft  = Vector2Add(a, Vector2Scale(perp, rA));
+            Vector2 aRight = Vector2Subtract(a, Vector2Scale(perp, rA));
+            Vector2 bLeft  = Vector2Add(b, Vector2Scale(perp, rB));
+            Vector2 bRight = Vector2Subtract(b, Vector2Scale(perp, rB));
+
+            rlColor4ub(colA.r, colA.g, colA.b, colA.a);
+            rlVertex2f(aLeft.x, aLeft.y);
+            rlVertex2f(aRight.x, aRight.y);
+            rlColor4ub(colB.r, colB.g, colB.b, colB.a);
+            rlVertex2f(bLeft.x, bLeft.y);
+
+            rlColor4ub(colB.r, colB.g, colB.b, colB.a);
+            rlVertex2f(bLeft.x, bLeft.y);
+            rlColor4ub(colA.r, colA.g, colA.b, colA.a);
+            rlVertex2f(aRight.x, aRight.y);
+            rlColor4ub(colB.r, colB.g, colB.b, colB.a);
+            rlVertex2f(bRight.x, bRight.y);
+        }
     }
-    DrawCircleV(s.nodes[centralNode], 0.22f, s.colors[0]); 
-};
+    rlEnd();
+
+    for (size_t i = 0; i < s.nodes.size(); i++) {
+        DrawCircleV(s.nodes[i], s.stroke[i] * 0.5f, s.colors[i]);
+    }
+}

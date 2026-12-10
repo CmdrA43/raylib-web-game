@@ -5,6 +5,7 @@
 #include <utility>
 #include "raylib.h"
 #include "raymath.h"
+#include "rlgl.h"
 
 struct lineVectorSprite {
     std::vector<Vector2> nodes;
@@ -18,6 +19,6 @@ struct lineVectorSprite {
 };
 
 void initLineVectorSprite(lineVectorSprite& sprite, Vector2 spawnPos, int centralNode);
-void DrawLineVectorSprite(const lineVectorSprite& s, int centralNode);
+void DrawLineVectorSprite(const lineVectorSprite& s);
 
 #endif
