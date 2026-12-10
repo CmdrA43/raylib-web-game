@@ -64,55 +64,8 @@ struct Player{
     PhysicsComponent physics;
 };
 
-Player player;
+Player player = {};
 Camera2D camera = {};
-
-player.centralNode = 0;
-
-player.nodes.push_back(Vector2 {0.0f, 0.0f}); // body
-
-player.nodes.push_back(Vector2 {0.5f, 0.0f}); // tail
-player.nodes.push_back(Vector2 {0.9f, 0.0f});
-player.nodes.push_back(Vector2 {1.2f, 0.0f});
-player.nodes.push_back(Vector2 {1.4f, 0.0f});
-
-player.nodes.push_back(Vector2 {0.1f, -0.25f}); // knees
-player.nodes.push_back(Vector2 {-0.1f, -0.25f});
-
-player.nodes.push_back(Vector2 {0.1f, -0.5f}); // feet
-player.nodes.push_back(Vector2 {-0.1f, -0.5f});
-
-
-player.connections.push_back({0, 1});
-player.connections.push_back({1, 2});
-player.connections.push_back({2, 3});
-player.connections.push_back({3, 4});
-player.connections.push_back({0, 5});
-player.connections.push_back({0, 6});
-player.connections.push_back({5, 7});
-player.connections.push_back({6, 8});
-
-player.stroke.push_back(0.12);
-player.stroke.push_back(0.10);
-player.stroke.push_back(0.08);
-player.stroke.push_back(0.06);
-player.stroke.push_back(0.04);
-player.stroke.push_back(0.02);
-player.stroke.push_back(0.07);
-player.stroke.push_back(0.07);
-player.stroke.push_back(0.04);
-player.stroke.push_back(0.04);
-
-player.colors.push_back(RAYWHITE);
-player.colors.push_back(RAYWHITE);
-player.colors.push_back(RAYWHITE);
-player.colors.push_back(RAYWHITE);
-player.colors.push_back(RAYWHITE);
-player.colors.push_back(RAYWHITE);
-player.colors.push_back(RAYWHITE);
-player.colors.push_back(RAYWHITE);
-
-initLineVectorSprite(player.lineVectorSprite, player.physics.positionCurrent, player.centralNode);
 
 
 void updatePlayer(Player& player){
@@ -150,6 +103,53 @@ void UpdateDrawFrame(void) {
 }
 
 int main(void) {
+    player.centralNode = 0;
+
+    player.nodes.push_back(Vector2 {0.0f, 0.0f}); // body
+
+    player.nodes.push_back(Vector2 {0.5f, 0.0f}); // tail
+    player.nodes.push_back(Vector2 {0.9f, 0.0f});
+    player.nodes.push_back(Vector2 {1.2f, 0.0f});
+    player.nodes.push_back(Vector2 {1.4f, 0.0f});
+
+    player.nodes.push_back(Vector2 {0.1f, -0.25f}); // knees
+    player.nodes.push_back(Vector2 {-0.1f, -0.25f});
+
+    player.nodes.push_back(Vector2 {0.1f, -0.5f}); // feet
+    player.nodes.push_back(Vector2 {-0.1f, -0.5f});
+
+
+    player.connections.push_back({0, 1});
+    player.connections.push_back({1, 2});
+    player.connections.push_back({2, 3});
+    player.connections.push_back({3, 4});
+    player.connections.push_back({0, 5});
+    player.connections.push_back({0, 6});
+    player.connections.push_back({5, 7});
+    player.connections.push_back({6, 8});
+
+    player.stroke.push_back(0.12);
+    player.stroke.push_back(0.10);
+    player.stroke.push_back(0.08);
+    player.stroke.push_back(0.06);
+    player.stroke.push_back(0.04);
+    player.stroke.push_back(0.02);
+    player.stroke.push_back(0.07);
+    player.stroke.push_back(0.07);
+    player.stroke.push_back(0.04);
+    player.stroke.push_back(0.04);
+
+    player.colors.push_back(RAYWHITE);
+    player.colors.push_back(RAYWHITE);
+    player.colors.push_back(RAYWHITE);
+    player.colors.push_back(RAYWHITE);
+    player.colors.push_back(RAYWHITE);
+    player.colors.push_back(RAYWHITE);
+    player.colors.push_back(RAYWHITE);
+    player.colors.push_back(RAYWHITE);
+
+    initLineVectorSprite(player.lineVectorSprite, player.physics.positionCurrent, player.centralNode);
+
     InitWindow(800, 450, "Explorer");
 
     camera.target = playerPos;
