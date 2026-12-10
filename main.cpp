@@ -122,7 +122,7 @@ int main(void) {
     player.vectors.connections.push_back({5, 7});
     player.vectors.connections.push_back({6, 8});
 
-    player.vectors.stroke.push_back(0.12);
+    player.vectors.stroke.push_back(1.0f);
     player.vectors.stroke.push_back(0.10);
     player.vectors.stroke.push_back(0.08);
     player.vectors.stroke.push_back(0.06);
