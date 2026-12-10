@@ -1,0 +1,52 @@
+name: Build Single-File Web Game
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Emscripten
+        id: emsdk
+        uses: mymindstorm/setup-emsdk@v14
+
+      - name: Cache Compiled Raylib
+        id: cache-raylib
+        uses: actions/cache@v4
+        with:
+          path: raylib/src
+          key: raylib-web-5.5-${{ runner.os }}-${{ steps.emsdk.outputs.emsdk-version }}
+
+      - name: Clone and Build Raylib (Only on Cache Miss)
+        if: steps.cache-raylib.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch 5.5 https://github.com
+          cd raylib/src
+          make PLATFORM=PLATFORM_WEB -B
+
+      - name: Compile Game to Single HTML
+        run: |
+          mkdir -p build
+          em++ *.cpp -o build/index.html \
+            -Os -Wall \
+            -Iraylib/src \
+            raylib/src/libraylib.a \
+            -sUSE_GLFW=3 \
+            -sSINGLE_FILE=1 \
+            -sASYNCIFY \
+            -sALLOW_MEMORY_GROWTH=1 \
+            --shell-file raylib/src/minshell.html \
+            --preload-file assets \
+            -DPLATFORM_WEB
+
+      - name: Upload Single-File HTML Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-game-single-file
+          path: build/index.html
