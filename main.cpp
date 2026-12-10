@@ -87,8 +87,8 @@ void UpdateDrawFrame(void) {
     camera.target = player.physics.positionCurrent;
 
     player.currentTimeAccum += dt;
-    if(player.currentTimeAccum > maxDt){
-        player.currentTimeAccum -= maxDt;
+    if(player.currentTimeAccum > player.maxDt){
+        player.currentTimeAccum -= player.maxDt;
         //updatePhysics(player.physics&);
     };
 
@@ -152,10 +152,10 @@ int main(void) {
 
     InitWindow(800, 450, "Explorer");
 
-    camera.target = playerPos;
+    camera.target = player.physics.positionCurrent;
     camera.offset = (Vector2){ 400.0f, 225.0f };
     camera.rotation = 0.0f;
-    camera.zoom = 1.0f;
+    camera.zoom = 40.0f;
 
 #if defined(PLATFORM_WEB)
     emscripten_set_main_loop(UpdateDrawFrame, 0, 1);
