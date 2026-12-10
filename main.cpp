@@ -112,11 +112,11 @@ int main(void) {
     player.vectors.nodes.push_back(Vector2 {1.2f, 0.0f});
     player.vectors.nodes.push_back(Vector2 {1.4f, 0.0f});
 
-    player.vectors.nodes.push_back(Vector2 {0.1f, -0.25f}); // knees
-    player.vectors.nodes.push_back(Vector2 {-0.1f, -0.25f});
+    player.vectors.nodes.push_back(Vector2 {0.1f, 0.25f}); // knees
+    player.vectors.nodes.push_back(Vector2 {-0.1f, 0.25f});
 
-    player.vectors.nodes.push_back(Vector2 {0.1f, -0.5f}); // feet
-    player.vectors.nodes.push_back(Vector2 {-0.1f, -0.5f});
+    player.vectors.nodes.push_back(Vector2 {0.1f, 0.5f}); // feet
+    player.vectors.nodes.push_back(Vector2 {-0.1f, 0.5f});
 
 
     player.vectors.connections.push_back({0, 1});
@@ -155,7 +155,7 @@ int main(void) {
     camera.target = player.physics.positionCurrent;
     camera.offset = (Vector2){ 400.0f, 225.0f };
     camera.rotation = 0.0f;
-    camera.zoom = 40.0f;
+    camera.zoom = 80.0f;
 
 #if defined(PLATFORM_WEB)
     emscripten_set_main_loop(UpdateDrawFrame, 0, 1);
