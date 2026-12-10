@@ -43,6 +43,8 @@ jobs:
             -sSINGLE_FILE=1 \
             -sASYNCIFY \
             -sALLOW_MEMORY_GROWTH=1 \
+            --shell-file raylib/src/minshell.html \
+            --preload-file assets \
             -DPLATFORM_WEB
 
       - name: Upload Single-File HTML Artifact
