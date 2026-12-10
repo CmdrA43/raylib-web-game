@@ -52,3 +52,4 @@ jobs:
         with:
           name: web-game-single-file
           path: build/index.html
+          retention-days: 3
