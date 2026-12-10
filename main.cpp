@@ -76,7 +76,7 @@ void updatePlayer(Player& player){
     if(player.currentTimeAccum > maxDt){
         player.currentTimeAccum -= maxDt;
         //updatePhysics(player.physics&);
-        DrawLineVectorSprite(player.lineVectorSprite, player.centralNode);
+        DrawLineVectorSprite(player.vectors, player.centralNode);
     };
 };
 
@@ -95,7 +95,7 @@ void UpdateDrawFrame(void) {
     BeginDrawing();
         ClearBackground(DARKGREEN);
         BeginMode2D(camera);
-            DrawLineVectorSprite(player.lineVectorSprite, player.centralNode);
+            DrawLineVectorSprite(player.vectors, player.centralNode);
         EndMode2D();
 
         DrawText("WASD / Arrows to Explore", 15, 15, 20, WHITE);
