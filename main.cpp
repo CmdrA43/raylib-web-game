@@ -92,8 +92,6 @@ void UpdateDrawFrame(void) {
         BeginMode2D(camera);
             DrawLineVectorSprite(player.vectors);
         EndMode2D();
-
-        DrawText("WASD / Arrows to Explore", 15, 15, 20, WHITE);
     EndDrawing();
 }
 
