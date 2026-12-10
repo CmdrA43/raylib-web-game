@@ -69,7 +69,7 @@ Camera2D camera = {};
 
 
 void updatePlayer(Player& player){
-    const maxDt = 0.004f;
+    const float maxDt = 0.004f;
     float dt = GetFrameTime();
     player.vectors.nodes[player.centralNode] = player.physics.positionCurrent;
     player.currentTimeAccum += dt;
