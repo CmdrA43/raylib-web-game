@@ -83,7 +83,7 @@ void UpdateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vect
 
     for(auto& t : ts){
         int closestEnemy = -1;
-        for(int i = 0; i < es.data(); i++){
+        for(int i = 0; i < es.size(); i++){
             Vector2 diff = Vector2Subtract(es[i].Position, t.Position);
             float length = Vector2Length(diff);
             if(length < t.range){
@@ -121,7 +121,7 @@ void UpdateDrawFrame(void){
         dt -= maxDt;
     }
     if(dt > 0.0f){
-        updateEnemies(enemies, maxDt);
+        UpdateEnemies(enemies, maxDt);
         UpdateTowers(towers, projectiles, enemies, playerModifiers, dt);
     }
     DrawEnemies(enemies);
