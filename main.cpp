@@ -36,6 +36,7 @@ struct enemy{
     float r;
     float health;
     float value;
+    int type;
 };
 
 struct modifiers{
@@ -50,7 +51,7 @@ void UpdateEnemies(std::vector<enemy>& es, float dt){
     std::erase_if(es, [](const enemy& e) { return e.health <= 0.0f; });
 
     for(auto& e : es){
-        Vector2 nextPos = Vector2Add(Vector2Add(e.Position, Vector2Subtract(e.position, e.PreviousPosition)), Vector2Scale({0.5f, 0.0f}, dt*dt));
+        Vector2 nextPos = Vector2Add(Vector2Add(e.Position, Vector2Subtract(e.Position, e.PreviousPosition)), Vector2Scale({0.5f, 0.0f}, dt*dt));
         e.PreviousPosition = e.Position;
         e.Position = nextPos;
     }
@@ -64,7 +65,7 @@ void DrawEnemies(std::vector<enemy>& es){
     EndMode2D();
 };
 
-void updateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vector<enemies>& es, modifiers mods, float dt){
+void UpdateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vector<enemy>& es, modifiers mods, float dt){
     // firing loop
     for(auto& t : ts){
         float effectiveCooldown = (t.timeBetweenShots * (1.0f - mods.percentTimeBetweenShotsDec));
@@ -75,7 +76,7 @@ void updateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vect
         if(t.timeSinceLastShot > effectiveCooldown){
             t.timeSinceLastShot = 0.0f;
             t.Projectile.PreviousPosition = t.Position;
-            t.Projectile.Position = Vector2Add(t.Position, { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.rotation) });
+            t.Projectile.Position = Vector2Add(t.Position, { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.Rotation) });
             ps.push_back(t.Projectile);
         }
     }
@@ -90,7 +91,7 @@ void updateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vect
             };
         }
 
-        if(closestEnemy = -1) continue;
+        if(closestEnemy == -1) continue;
 
         Vector2 diff = Vector2Subtract(t.Position, es[closestEnemy].Position);
         float diffAngle = atan2f(diff.y, diff.x);
