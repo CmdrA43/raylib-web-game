@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p build
           em++ *.cpp -o build/index.html \
+            -std=c++20 \
             -Os -Wall \
             -Iraylib/src \
             raylib/src/libraylib.web.a \
