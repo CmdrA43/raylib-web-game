@@ -124,7 +124,10 @@ void UpdateDrawFrame(void){
         UpdateEnemies(enemies, maxDt);
         UpdateTowers(towers, projectiles, enemies, playerModifiers, dt);
     }
-    DrawEnemies(enemies);
+    BeginDrawing();
+        ClearBackgound(RAYWHITE);
+        DrawEnemies(enemies);
+    EndDrawing();
 };
 
 int main(void) {
