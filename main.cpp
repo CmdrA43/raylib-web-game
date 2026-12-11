@@ -25,6 +25,8 @@ struct tower{
     float timeSinceLastShot;
     int type;
     float range;
+    float Rotation;
+    float RotationRate; // radians per second
 };
 
 struct enemy{
@@ -36,11 +38,11 @@ struct enemy{
 };
 
 struct modifiers{
-    float percentBaseInc;
+    float percentBaseDamageInc;
     float percentBlastRadiusInc;
     float percentTimeBetweenShotsDec;
     float percentRangeInc;
-    float baseValueInc;
+    float baseEnemyValueInc;
 };
 
 void UpdateEnemies(std::vector<enemy>& es, float dt){
@@ -61,18 +63,64 @@ void DrawEnemies(std::vector<enemy>& es){
     EndMode2D();
 };
 
+void updateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vector<enemies>& es, modifiers mods, float dt){
+    // firing loop
+    for(auto& t : ts){
+        float effectiveCooldown = (t.timeBetweenShots * (1.0f - mods.percentTimeBetweenShotsDec));
+        if(t.timeSinceLastShot <= effectiveCooldown){
+            t.timeSinceLastShot += dt;
+            continue;
+        }
+        if(t.timeSinceLastShot > effectiveCooldown){
+            t.timeSinceLastShot = 0.0f;
+            t.Projectile.PreviousPosition = t.Position;
+            t.Projectile.Position = Vector2Add(t.Position, { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.rotation) });
+            ps.push_back(t.Projectile);
+        }
+    }
+
+    for(auto& t : ts){
+        int closestEnemy = -1;
+        for(int i = 0; i < es.data(); i++){
+            Vector2 diff = Vector2Subtract(es[i].Position, t.Position);
+            float length = Vector2Length(diff);
+            if(length < t.range){
+                closestEnemy = i;
+            };
+        }
+
+        if(closestEnemy = -1) continue;
+
+        Vector2 diff = Vector2Subtract(t.Position, es[closestEnemy].Position);
+        float diffAngle = atan2f(diff.y, diff.x);
+        if(diffAngle > t.Rotation){
+            t.Rotation += t.RotationRate * dt;
+            continue;
+        }
+        if(diffAngle < t.Rotation){
+            t.Rotation -= t.RotationRate * dt;
+            continue;
+        }
+    }
+};
+
 std::vector<enemy> enemies;
+std::vector<tower> towers;
+std::vector<projectile> projectiles;
+modifiers playerModifiers;
 
 void UpdateDrawFrame(void){
     float dt = GetFrameTime();
-    float maxDt = 0.04f;
+    float maxDt = 0.004f;
 
     while(dt > maxDt){
         UpdateEnemies(enemies, maxDt);
+        UpdateTowers(towers, projectiles, enemies, playerModifiers, maxDt);
         dt -= maxDt;
     }
     if(dt > 0.0f){
         updateEnemies(enemies, maxDt);
+        UpdateTowers(towers, projectiles, enemies, playerModifiers, dt);
     }
     DrawEnemies(enemies);
 };
