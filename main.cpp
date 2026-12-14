@@ -216,6 +216,16 @@ void UpdateProjectiles(std::vector<projectile>& ps, std::vector<enemy>& es, modi
     std::erase_if(ps, [](const projectile& p) { return !p.active; });
 };
 
+void DrawTiles(int *map[MAP_HEIGHT][MAP_WIDTH]){
+    BeginMode2D(camera);
+    for(int i = 0; i < MAP_HEIGHT; i++){
+        for(int j = 0; j < MAP_WIDTH; j++){
+            DrawRectangle(j, i, 1.0f, 1.0f, { 64.0f * map[i][j], 0.0f, 0.0f });
+        }
+    }
+    EndMode2D();
+};
+
 std::vector<enemy> enemies;
 std::vector<tower> towers;
 std::vector<projectile> projectiles;
@@ -238,16 +248,17 @@ void UpdateDrawFrame(void){
     }
     BeginDrawing();
         ClearBackground(RAYWHITE);
+        DrawTiles(map);
         DrawEnemies(enemies);
     EndDrawing();
 };
 
 int main(void) {
 
-    InitWindow(1200, 900, "Explorer");
+    InitWindow(MAP_WIDTH * 6, MAP_HEIGHT * 6, "Tower Defense");
 
-    camera.target = { 10.0f, 20.0f };
-    camera.offset = { 400.0f, 225.0f };
+    camera.target = { MAP_WIDTH * 3, MAP_HEIGHT * 3 };
+    camera.offset = { MAP_WIDTH * 3, MAP_HEIGHT * 3 };
     camera.rotation = 0.0f;
     camera.zoom = 50.0f;
 
