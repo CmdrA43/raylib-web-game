@@ -17,7 +17,6 @@ Vector2 flowField[MAP_HEIGHT/4][MAP_WIDTH/4] = {};
 
 Camera2D camera = {};
 
-
 struct projectile{
     float r;
     Vector2 Acceleration;
@@ -251,6 +250,18 @@ int main(void) {
     camera.offset = { 400.0f, 225.0f };
     camera.rotation = 0.0f;
     camera.zoom = 50.0f;
+
+    Image perlinMap = GenImagePerlinNoise(MAP_WIDTH, MAP_HEIGHT, 3, 3, 4.0f);
+    Color *pixels = LoadImageColors(perlinMap);
+
+    for(int i = 0; i < MAP_HEIGHT; i++){
+        for(int j = 0; j < MAP_WIDTH; j++){
+            map[i][j] = (int)pixels[i * MAP_WIDTH + j].r;
+        }
+    }
+
+    UnloadImageColors(pixels);
+    UnloadImage(perlinMap);
 
 #if defined(PLATFORM_WEB)
     emscripten_set_main_loop(UpdateDrawFrame, 0, 1);
