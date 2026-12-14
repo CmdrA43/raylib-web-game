@@ -2,6 +2,8 @@
 #include <vector>
 #include <algorithm>
 #include <cfloat>
+#include <queue>
+#include <climits>
 #include "raylib.h"
 #include "raymath.h"
 
@@ -93,7 +95,7 @@ void UpdateEnemies(std::vector<enemy>& es, float dt){
 
         for (int y = std::max(0, gy - range); y <= std::min(MAP_HEIGHT - 1, gy + range); ++y) {
             for (int x = std::max(0, gx - range); x <= std::min(MAP_WIDTH - 1, gx + range); ++x) {
-                if (map[y][x] == 0) continue;
+                if (map[y][x] < 2) continue;
 
                 float cx = Clamp(e.Position.x, (float)x, (float)(x + 1));
                 float cy = Clamp(e.Position.y, (float)y, (float)(y + 1));
@@ -220,7 +222,7 @@ void DrawTiles(int map[MAP_HEIGHT][MAP_WIDTH]){
     BeginMode2D(camera);
     for(int i = 0; i < MAP_HEIGHT; i++){
         for(int j = 0; j < MAP_WIDTH; j++){
-            DrawRectangle(j, i, 1.0f, 1.0f, { static_cast<unsigned_char>(64 * map[i][j]), 0, 0 });
+            DrawRectangle(j, i, 1.0f, 1.0f, { static_cast<unsigned char>(64 * map[i][j]), 0, 0 });
         }
     }
     EndMode2D();
