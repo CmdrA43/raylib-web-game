@@ -62,12 +62,12 @@ void UpdateEnemies(std::vector<enemy>& es, float dt){
     const float speed = 5.0f;
 
     for (auto& e : es) {
-        int fx = std::clamp((int)(e.Position.x / flowScaleFactor), 0, (MAP_WIDTH / flowScaleFactor) - 1);
-        int fy = std::clamp((int)(e.Position.y / flowScaleFactor), 0, (MAP_HEIGHT / flowScaleFactor) - 1);
+        int fx = Clamp((int)(e.Position.x / flowScaleFactor), 0, (MAP_WIDTH / flowScaleFactor) - 1);
+        int fy = Clamp((int)(e.Position.y / flowScaleFactor), 0, (MAP_HEIGHT / flowScaleFactor) - 1);
 
         Vector2 desiredVel = Vector2Scale(flowField[fy][fx], speed);
         
-        e.Velocity = Vector2Lerp(e.Velocity, desiredVel, std::clamp(10.0f * dt, 0.0f, 1.0f));
+        e.Velocity = Vector2Lerp(e.Velocity, desiredVel, Clamp(10.0f * dt, 0.0f, 1.0f));
         e.Position = Vector2Add(e.Position, Vector2Scale(e.Velocity, dt));
     }
 
@@ -94,8 +94,8 @@ void UpdateEnemies(std::vector<enemy>& es, float dt){
             for (int x = std::max(0, gx - range); x <= std::min(MAP_WIDTH - 1, gx + range); ++x) {
                 if (map[y][x] == 0) continue;
 
-                float cx = std::clamp(e.Position.x, (float)x, (float)(x + 1));
-                float cy = std::clamp(e.Position.y, (float)y, (float)(y + 1));
+                float cx = Clamp(e.Position.x, (float)x, (float)(x + 1));
+                float cy = Clamp(e.Position.y, (float)y, (float)(y + 1));
                 Vector2 diff = Vector2Subtract(e.Position, { cx, cy });
                 float dist = Vector2Length(diff);
 
@@ -157,7 +157,7 @@ void UpdateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vect
             if(t.timeSinceLastShot > effectiveCooldown){
                 t.timeSinceLastShot = 0.0f;
                 t.Projectile.Position = Vector2Add(t.Position, { cosf(t.Rotation), sinf(t.Rotation) });
-                t.Projectile.Velocity = { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.Rotation)}
+                t.Projectile.Velocity = { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.Rotation)};
                 t.Projectile.active = true;
                 ps.push_back(t.Projectile);
             }
@@ -172,14 +172,14 @@ void UpdateProjectiles(std::vector<projectile>& ps, std::vector<enemy>& es, modi
         p.Position = Vector2Add(p.Position, Vector2Scale(p.Velocity, dt));
 
         Vector2 diff = Vector2Subtract(p.Position, previousPosition);
-        Vector2 a = Vector2DotProduct(diff, diff);
+        float a = Vector2DotProduct(diff, diff);
 
         float hitT = -1.0f;
         enemy* closestEnemy;
 
         for(auto& e : es){
             float combinedRadius = p.r + e.rCollision;
-            Vector2 f = Vector2Subtract(previousPosition, e.position);
+            Vector2 f = Vector2Subtract(previousPosition, e.Position);
             float b = 2.0f * Vector2DotProduct(f, diff);
             float c = Vector2DotProduct(f, f) - combinedRadius * combinedRadius;
             if (c <= 0.0f) hitT = 0.0f;
@@ -200,12 +200,12 @@ void UpdateProjectiles(std::vector<projectile>& ps, std::vector<enemy>& es, modi
         }
 
         if(closestEnemy != nullptr){
-            p.position = Vector2Lerp(previousPosition, p.Position, hitT);
+            p.Position = Vector2Lerp(previousPosition, p.Position, hitT);
             closestEnemy->health -= p.baseDamage * (1 + mods.percentBaseDamageInc);
             p.active = false;
         }
 
-        if(p.position.x > MAP_WIDTH || p.position.y > MAP_HEIGHT || p.position.x < 0.0f || p.position.y < 0.0f){
+        if(p.Position.x > MAP_WIDTH || p.Position.y > MAP_HEIGHT || p.Position.x < 0.0f || p.Position.y < 0.0f){
             p.active = false;
         }
     }
