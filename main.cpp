@@ -1,5 +1,7 @@
 #include <utility>
 #include <vector>
+#include <algorithm>
+#include <cfloat>
 #include "raylib.h"
 #include "raymath.h"
 
@@ -125,7 +127,7 @@ void UpdateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vect
     // aiming loop
     for(auto& t : ts){
         int closestEnemy = -1;
-        float shortest = 0.0f;
+        float shortest = 100.0f;
         for(int i = 0; i < es.size(); i++){
             Vector2 diff = Vector2Subtract(es[i].Position, t.Position);
             float length = Vector2Length(diff);
@@ -139,28 +141,28 @@ void UpdateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vect
 
         Vector2 diff = Vector2Subtract(t.Position, es[closestEnemy].Position);
         float diffAngle = atan2f(diff.y, diff.x);
-        if(diffAngle > t.Rotation){
-            t.Rotation += t.RotationRate * dt;
+        float angleDiff = Wrap(diffAngle - t.Rotation, -PI, PI);
+        float maxStep = t.RotationRate * dt;
+        if (fabsf(angleDiff) > maxStep) {
+            t.Rotation += (angleDiff > 0 ? 1.0f : -1.0f) * maxStep;
             continue;
         }
-        if(diffAngle < t.Rotation){
-            t.Rotation -= t.RotationRate * dt;
+        t.Rotation = diffAngle;
+    }
+
+    // firing loop
+    for(auto& t : ts){
+        float effectiveCooldown = (t.timeBetweenShots * (1.0f - mods.percentTimeBetweenShotsDec));
+        if(t.timeSinceLastShot <= effectiveCooldown){
+            t.timeSinceLastShot += dt;
             continue;
         }
-        // firing loop
-        for(auto& t : ts){
-            float effectiveCooldown = (t.timeBetweenShots * (1.0f - mods.percentTimeBetweenShotsDec));
-            if(t.timeSinceLastShot <= effectiveCooldown){
-                t.timeSinceLastShot += dt;
-                continue;
-            }
-            if(t.timeSinceLastShot > effectiveCooldown){
-                t.timeSinceLastShot = 0.0f;
-                t.Projectile.Position = Vector2Add(t.Position, { cosf(t.Rotation), sinf(t.Rotation) });
-                t.Projectile.Velocity = { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.Rotation)};
-                t.Projectile.active = true;
-                ps.push_back(t.Projectile);
-            }
+        if(t.timeSinceLastShot > effectiveCooldown){
+            t.timeSinceLastShot = 0.0f;
+            t.Projectile.Position = Vector2Add(t.Position, { cosf(t.Rotation), sinf(t.Rotation) });
+            t.Projectile.Velocity = { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.Rotation)};
+            t.Projectile.active = true;
+            ps.push_back(t.Projectile);
         }
     }
 };
@@ -174,15 +176,18 @@ void UpdateProjectiles(std::vector<projectile>& ps, std::vector<enemy>& es, modi
         Vector2 diff = Vector2Subtract(p.Position, previousPosition);
         float a = Vector2DotProduct(diff, diff);
 
-        float hitT = -1.0f;
-        enemy* closestEnemy;
+        float hitT = 10000.0f;
+        enemy* closestEnemy = nullptr;
 
         for(auto& e : es){
             float combinedRadius = p.r + e.rCollision;
             Vector2 f = Vector2Subtract(previousPosition, e.Position);
             float b = 2.0f * Vector2DotProduct(f, diff);
             float c = Vector2DotProduct(f, f) - combinedRadius * combinedRadius;
-            if (c <= 0.0f) hitT = 0.0f;
+            if (c <= 0.0f) {
+                if(0.0f < hitT ) { hitT = 0.0f; closestEnemy = &e; }
+                continue;
+            }
 
             if (a < 0.000001f) continue;
 
