@@ -59,6 +59,97 @@ struct modifiers{
     float baseEnemyValueInc;
 };
 
+void BuildFlowField(int goalX, int goalY) {
+    const int INF = 1000000;
+    static int dist[MAP_HEIGHT][MAP_WIDTH];
+    static int tileCost[MAP_HEIGHT][MAP_WIDTH];
+
+    for (int y = 0; y < MAP_HEIGHT; y++) {
+        for (int x = 0; x < MAP_WIDTH; x++) {
+            dist[y][x] = INF;
+            tileCost[y][x] = (map[y][x] >= 2) ? INF : (10 + map[y][x] * 5);
+        }
+    }
+
+    for (int y = 1; y < MAP_HEIGHT - 1; y++) {
+        for (int x = 1; x < MAP_WIDTH - 1; x++) {
+            if (tileCost[y][x] >= INF) continue;
+            if (tileCost[y-1][x] >= INF || tileCost[y+1][x] >= INF ||
+                tileCost[y][x-1] >= INF || tileCost[y][x+1] >= INF) {
+                tileCost[y][x] += 15;
+            }
+        }
+    }
+
+    using Node = std::pair<int, std::pair<int, int>>;
+    std::priority_queue<Node, std::vector<Node>, std::greater<Node>> pq;
+
+    dist[goalY][goalX] = 0;
+    pq.push({0, {goalX, goalY}});
+
+    const int dx[8] = { 1, -1, 0,  0,  1,  1, -1, -1 };
+    const int dy[8] = { 0,  0, 1, -1,  1, -1,  1, -1 };
+    const int stepMult[8] = { 10, 10, 10, 10, 14, 14, 14, 14 };
+
+    while (!pq.empty()) {
+        auto [d, pos] = pq.top();
+        pq.pop();
+        int x = pos.first, y = pos.second;
+
+        if (d > dist[y][x]) continue;
+
+        for (int i = 0; i < 8; i++) {
+            int nx = x + dx[i];
+            int ny = y + dy[i];
+            if (nx < 0 || ny < 0 || nx >= MAP_WIDTH || ny >= MAP_HEIGHT) continue;
+            if (tileCost[ny][nx] >= INF) continue;
+
+            if (i >= 4 && (tileCost[y][nx] >= INF || tileCost[ny][x] >= INF)) continue;
+
+            int newDist = d + (tileCost[ny][nx] * stepMult[i]) / 10;
+            if (newDist < dist[ny][nx]) {
+                dist[ny][nx] = newDist;
+                pq.push({newDist, {nx, ny}});
+            }
+        }
+    }
+
+    int flowH = MAP_HEIGHT / flowScaleFactor;
+    int flowW = MAP_WIDTH / flowScaleFactor;
+
+    for (int fy = 0; fy < flowH; fy++) {
+        for (int fx = 0; fx < flowW; fx++) {
+            Vector2 sumDir = { 0.0f, 0.0f };
+
+            for (int oy = 0; oy < flowScaleFactor; oy++) {
+                for (int ox = 0; ox < flowScaleFactor; ox++) {
+                    int x = fx * flowScaleFactor + ox;
+                    int y = fy * flowScaleFactor + oy;
+                    if (dist[y][x] >= INF) continue;
+
+                    int bestDist = dist[y][x];
+                    Vector2 bestDir = { 0.0f, 0.0f };
+
+                    for (int i = 0; i < 8; i++) {
+                        int nx = x + dx[i];
+                        int ny = y + dy[i];
+                        if (nx < 0 || ny < 0 || nx >= MAP_WIDTH || ny >= MAP_HEIGHT) continue;
+                        if (dist[ny][nx] < bestDist) {
+                            bestDist = dist[ny][nx];
+                            bestDir = Vector2Normalize({ (float)dx[i], (float)dy[i] });
+                        }
+                    }
+                    sumDir = Vector2Add(sumDir, bestDir);
+                }
+            }
+
+            flowField[fy][fx] = (Vector2LengthSqr(sumDir) > 0.0001f)
+                ? Vector2Normalize(sumDir)
+                : Vector2{ 0.0f, 0.0f };
+        }
+    }
+}
+
 void UpdateEnemies(std::vector<enemy>& es, float dt){
     std::erase_if(es, [](const enemy& e) { return e.health <= 0.0f; });
 
@@ -275,6 +366,8 @@ int main(void) {
 
     UnloadImageColors(pixels);
     UnloadImage(perlinMap);
+
+    BuildFlowField(MAP_WIDTH / 2, MAP_HEIGHT / 2);
 
 #if defined(PLATFORM_WEB)
     emscripten_set_main_loop(UpdateDrawFrame, 0, 1);
