@@ -7,14 +7,23 @@
   #include <emscripten/emscripten.h>
 #endif
 
+#define MAP_WIDTH 200
+#define MAP_HEIGHT 100
+int map[MAP_HEIGHT][MAP_WIDTH] = {};
+int flowScaleFactor = 4;
+Vector2 flowField[MAP_HEIGHT/4][MAP_WIDTH/4] = {};
+
 Camera2D camera = {};
+
 
 struct projectile{
     float r;
-    Vector2 PreviousPosition;
+    Vector2 Acceleration;
+    Vector2 Velocity;
     Vector2 Position;
     float blastRadius;
     float baseDamage;
+    bool active;
 };
 
 struct tower{
@@ -32,8 +41,8 @@ struct tower{
 
 struct enemy{
     Vector2 Position;
-    Vector2 PreviousPosition;
-    float r;
+    Vector2 Velocity;
+    float rCollision; // use for rendering
     float health;
     float value;
     int type;
@@ -50,44 +59,79 @@ struct modifiers{
 void UpdateEnemies(std::vector<enemy>& es, float dt){
     std::erase_if(es, [](const enemy& e) { return e.health <= 0.0f; });
 
-    for(auto& e : es){
-        Vector2 nextPos = Vector2Add(Vector2Add(e.Position, Vector2Subtract(e.Position, e.PreviousPosition)), Vector2Scale({0.5f, 0.0f}, dt*dt));
-        e.PreviousPosition = e.Position;
-        e.Position = nextPos;
+    const float speed = 5.0f;
+
+    for (auto& e : es) {
+        int fx = std::clamp((int)(e.Position.x / flowScaleFactor), 0, (MAP_WIDTH / flowScaleFactor) - 1);
+        int fy = std::clamp((int)(e.Position.y / flowScaleFactor), 0, (MAP_HEIGHT / flowScaleFactor) - 1);
+
+        Vector2 desiredVel = Vector2Scale(flowField[fy][fx], speed);
+        
+        e.Velocity = Vector2Lerp(e.Velocity, desiredVel, std::clamp(10.0f * dt, 0.0f, 1.0f));
+        e.Position = Vector2Add(e.Position, Vector2Scale(e.Velocity, dt));
+    }
+
+    for (size_t i = 0; i < es.size(); ++i) {
+        for (size_t j = i + 1; j < es.size(); ++j) {
+            Vector2 diff = Vector2Subtract(es[i].Position, es[j].Position);
+            float dist = Vector2Length(diff);
+            float minDist = es[i].rCollision + es[j].rCollision;
+
+            if (dist < minDist && dist > 0.0001f) {
+                Vector2 push = Vector2Scale(diff, ((minDist - dist) * 0.5f) / dist);
+                es[i].Position = Vector2Add(es[i].Position, push);
+                es[j].Position = Vector2Subtract(es[j].Position, push);
+            }
+        }
+    }
+
+    for (auto& e : es) {
+        int gx = (int)e.Position.x;
+        int gy = (int)e.Position.y;
+        int range = (int)e.rCollision + 1;
+
+        for (int y = std::max(0, gy - range); y <= std::min(MAP_HEIGHT - 1, gy + range); ++y) {
+            for (int x = std::max(0, gx - range); x <= std::min(MAP_WIDTH - 1, gx + range); ++x) {
+                if (map[y][x] == 0) continue;
+
+                float cx = std::clamp(e.Position.x, (float)x, (float)(x + 1));
+                float cy = std::clamp(e.Position.y, (float)y, (float)(y + 1));
+                Vector2 diff = Vector2Subtract(e.Position, { cx, cy });
+                float dist = Vector2Length(diff);
+
+                if (dist < e.rCollision && dist > 0.0001f) {
+                    Vector2 normal = Vector2Scale(diff, 1.0f / dist);
+                    e.Position = Vector2Add(e.Position, Vector2Scale(normal, e.rCollision - dist));
+
+                    float inwardSpeed = Vector2DotProduct(e.Velocity, normal);
+                    if (inwardSpeed < 0.0f) {
+                        e.Velocity = Vector2Subtract(e.Velocity, Vector2Scale(normal, inwardSpeed));
+                    }
+                }
+            }
+        }
     }
 };
 
 void DrawEnemies(std::vector<enemy>& es){
     BeginMode2D(camera);
         for(auto& e: es){
-            DrawPoly(e.Position, e.type + 2, e.r, 0.0f, RED);
+            DrawPoly(e.Position, e.type + 2, e.rCollision, 0.0f, RED);
         }
     EndMode2D();
 };
 
 void UpdateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vector<enemy>& es, modifiers mods, float dt){
-    // firing loop
-    for(auto& t : ts){
-        float effectiveCooldown = (t.timeBetweenShots * (1.0f - mods.percentTimeBetweenShotsDec));
-        if(t.timeSinceLastShot <= effectiveCooldown){
-            t.timeSinceLastShot += dt;
-            continue;
-        }
-        if(t.timeSinceLastShot > effectiveCooldown){
-            t.timeSinceLastShot = 0.0f;
-            t.Projectile.PreviousPosition = t.Position;
-            t.Projectile.Position = Vector2Add(t.Position, { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.Rotation) });
-            ps.push_back(t.Projectile);
-        }
-    }
-
+    // aiming loop
     for(auto& t : ts){
         int closestEnemy = -1;
+        float shortest = 0.0f;
         for(int i = 0; i < es.size(); i++){
             Vector2 diff = Vector2Subtract(es[i].Position, t.Position);
             float length = Vector2Length(diff);
-            if(length < t.range){
+            if(length < (t.range * (mods.percentRangeInc + 1)) && length < shortest){
                 closestEnemy = i;
+                shortest = length;
             };
         }
 
@@ -103,7 +147,69 @@ void UpdateTowers(std::vector<tower>& ts, std::vector<projectile>& ps, std::vect
             t.Rotation -= t.RotationRate * dt;
             continue;
         }
+        // firing loop
+        for(auto& t : ts){
+            float effectiveCooldown = (t.timeBetweenShots * (1.0f - mods.percentTimeBetweenShotsDec));
+            if(t.timeSinceLastShot <= effectiveCooldown){
+                t.timeSinceLastShot += dt;
+                continue;
+            }
+            if(t.timeSinceLastShot > effectiveCooldown){
+                t.timeSinceLastShot = 0.0f;
+                t.Projectile.Position = Vector2Add(t.Position, { cosf(t.Rotation), sinf(t.Rotation) });
+                t.Projectile.Velocity = { t.projectileSpeed * cosf(t.Rotation), t.projectileSpeed * sinf(t.Rotation)}
+                t.Projectile.active = true;
+                ps.push_back(t.Projectile);
+            }
+        }
     }
+};
+
+void UpdateProjectiles(std::vector<projectile>& ps, std::vector<enemy>& es, modifiers mods, float dt){
+    for(auto& p : ps){
+        Vector2 previousPosition = p.Position;
+        p.Velocity = Vector2Add(p.Velocity, Vector2Scale(p.Acceleration, dt));
+        p.Position = Vector2Add(p.Position, Vector2Scale(p.Velocity, dt));
+
+        Vector2 diff = Vector2Subtract(p.Position, previousPosition);
+        Vector2 a = Vector2DotProduct(diff, diff);
+
+        float hitT = -1.0f;
+        enemy* closestEnemy;
+
+        for(auto& e : es){
+            float combinedRadius = p.r + e.rCollision;
+            Vector2 f = Vector2Subtract(previousPosition, e.position);
+            float b = 2.0f * Vector2DotProduct(f, diff);
+            float c = Vector2DotProduct(f, f) - combinedRadius * combinedRadius;
+            if (c <= 0.0f) hitT = 0.0f;
+
+            if (a < 0.000001f) continue;
+
+            float discriminant = b * b - 4.0f * a * c;
+            if (discriminant < 0.0f) continue;
+
+            float t = (-b - sqrtf(discriminant)) / (2.0f * a);
+
+            if (t >= 0.0f && t <= 1.0f){
+                if(t < hitT){
+                    hitT = t;
+                    closestEnemy = &e;
+                }
+            }
+        }
+
+        if(closestEnemy != nullptr){
+            p.position = Vector2Lerp(previousPosition, p.Position, hitT);
+            closestEnemy->health -= p.baseDamage * (1 + mods.percentBaseDamageInc);
+            p.active = false;
+        }
+
+        if(p.position.x > MAP_WIDTH || p.position.y > MAP_HEIGHT || p.position.x < 0.0f || p.position.y < 0.0f){
+            p.active = false;
+        }
+    }
+    std::erase_if(ps, [](const projectile& p) { return !p.active; });
 };
 
 std::vector<enemy> enemies;
@@ -116,16 +222,18 @@ void UpdateDrawFrame(void){
     float maxDt = 0.004f;
 
     while(dt > maxDt){
+        UpdateProjectiles(projectiles, enemies, playerModifiers, maxDt);
         UpdateEnemies(enemies, maxDt);
         UpdateTowers(towers, projectiles, enemies, playerModifiers, maxDt);
         dt -= maxDt;
     }
     if(dt > 0.0f){
-        UpdateEnemies(enemies, maxDt);
+        UpdateProjectiles(projectiles, enemies, playerModifiers, dt);
+        UpdateEnemies(enemies, dt);
         UpdateTowers(towers, projectiles, enemies, playerModifiers, dt);
     }
     BeginDrawing();
-        ClearBackgound(RAYWHITE);
+        ClearBackground(RAYWHITE);
         DrawEnemies(enemies);
     EndDrawing();
 };
