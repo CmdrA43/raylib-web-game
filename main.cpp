@@ -313,7 +313,7 @@ void DrawTiles(int map[MAP_HEIGHT][MAP_WIDTH]){
     BeginMode2D(camera);
     for(int i = 0; i < MAP_HEIGHT; i++){
         for(int j = 0; j < MAP_WIDTH; j++){
-            DrawRectangle(j, i, 1.0f, 1.0f, { static_cast<unsigned char>(64 * map[i][j]), 0, 0 });
+            DrawRectangleV({j, i}, {1.0f, 1.0f}, { static_cast<unsigned char>(64 * map[i][j]), 0, 0, 255 });
         }
     }
     EndMode2D();
@@ -350,10 +350,10 @@ int main(void) {
 
     InitWindow(MAP_WIDTH * 6, MAP_HEIGHT * 6, "Tower Defense");
 
-    camera.target = { MAP_WIDTH * 3, MAP_HEIGHT * 3 };
-    camera.offset = { MAP_WIDTH * 3, MAP_HEIGHT * 3 };
+    camera.target = { MAP_WIDTH / 2, MAP_HEIGHT / 2 };
+    camera.offset = { (MAP_WIDTH * 6) / 2.0f, (MAP_HEIGHT * 6) / 2.0f };
     camera.rotation = 0.0f;
-    camera.zoom = 50.0f;
+    camera.zoom = 6.0f;
 
     Image perlinMap = GenImagePerlinNoise(MAP_WIDTH, MAP_HEIGHT, 3, 3, 4.0f);
     Color *pixels = LoadImageColors(perlinMap);
