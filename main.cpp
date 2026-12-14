@@ -256,7 +256,7 @@ int main(void) {
 
     for(int i = 0; i < MAP_HEIGHT; i++){
         for(int j = 0; j < MAP_WIDTH; j++){
-            map[i][j] = (int)pixels[i * MAP_WIDTH + j].r;
+            map[i][j] = floor((int)pixels[i * MAP_WIDTH + j].r / 64.0f); // 4 different heights
         }
     }
 
