@@ -216,7 +216,7 @@ void UpdateProjectiles(std::vector<projectile>& ps, std::vector<enemy>& es, modi
     std::erase_if(ps, [](const projectile& p) { return !p.active; });
 };
 
-void DrawTiles(int *map[MAP_HEIGHT][MAP_WIDTH]){
+void DrawTiles(int map[MAP_HEIGHT][MAP_WIDTH]){
     BeginMode2D(camera);
     for(int i = 0; i < MAP_HEIGHT; i++){
         for(int j = 0; j < MAP_WIDTH; j++){
