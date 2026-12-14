@@ -313,7 +313,7 @@ void DrawTiles(int map[MAP_HEIGHT][MAP_WIDTH]){
     BeginMode2D(camera);
     for(int i = 0; i < MAP_HEIGHT; i++){
         for(int j = 0; j < MAP_WIDTH; j++){
-            DrawRectangleV({j, i}, {1.0f, 1.0f}, { static_cast<unsigned char>(64 * map[i][j]), 0, 0, 255 });
+            DrawRectangleV({(float)j, (float)i}, {1.0f, 1.0f}, { static_cast<unsigned char>(64 * map[i][j]), 0, 0, 255 });
         }
     }
     EndMode2D();
